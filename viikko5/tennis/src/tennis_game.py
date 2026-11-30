@@ -10,20 +10,21 @@ class TennisGame:
             self.m_score1 = self.m_score1 + 1
         else:
             self.m_score2 = self.m_score2 + 1
+    
+    def _is_equal_score(self, score):
+        scores = {
+            0: "Love-All",
+            1: "Fifteen-All",
+            2: "Thirty-All",
+        }
+        return scores.get(score, "Deuce")
 
     def get_score(self):
         score = ""
         temp_score = 0
 
         if self.m_score1 == self.m_score2:
-            if self.m_score1 == 0:
-                score = "Love-All"
-            elif self.m_score1 == 1:
-                score = "Fifteen-All"
-            elif self.m_score1 == 2:
-                score = "Thirty-All"
-            else:
-                score = "Deuce"
+            score = self._is_equal_score(self.m_score1)
         elif self.m_score1 >= 4 or self.m_score2 >= 4:
             minus_result = self.m_score1 - self. m_score2
 
