@@ -10,8 +10,8 @@ class TennisGame:
             self.m_score1 = self.m_score1 + 1
         else:
             self.m_score2 = self.m_score2 + 1
-    
-    def _is_equal_score(self, score):
+
+    def _get_equal_score(self, score):
         scores = {
             0: "Love-All",
             1: "Fifteen-All",
@@ -19,23 +19,24 @@ class TennisGame:
         }
         return scores.get(score, "Deuce")
 
+    def _get_inequal_score(self, score_difference):
+        score_differences = {
+            1: f"Advantage {self.player1_name}",
+            -1: f"Advantage {self.player2_name}",
+        }
+        if score_difference >= 2:
+            return f"Win for {self.player1_name}"
+        return score_differences.get(score_difference, f"Win for {self.player2_name}")
+
     def get_score(self):
         score = ""
         temp_score = 0
 
         if self.m_score1 == self.m_score2:
-            score = self._is_equal_score(self.m_score1)
+            score = self._get_equal_score(self.m_score1)
         elif self.m_score1 >= 4 or self.m_score2 >= 4:
-            minus_result = self.m_score1 - self. m_score2
-
-            if minus_result == 1:
-                score = "Advantage player1"
-            elif minus_result == -1:
-                score = "Advantage player2"
-            elif minus_result >= 2:
-                score = "Win for player1"
-            else:
-                score = "Win for player2"
+            minus_result = self.m_score1 - self.m_score2
+            score = self._get_inequal_score(minus_result)
         else:
             for i in range(1, 3):
                 if i == 1:
