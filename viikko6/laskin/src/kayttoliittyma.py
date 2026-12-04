@@ -9,7 +9,7 @@ class Komento(Enum):
     NOLLAUS = 3
     KUMOA = 4
 
-class BinaariOperaatio():
+class SovellusOperaatio():
     def __init__(self, sovelluslogiikka, lue_syote):
         self.sovelluslogiikka = sovelluslogiikka
         self._lue_syote = lue_syote
@@ -19,21 +19,21 @@ class BinaariOperaatio():
     def suorita(self):
         pass
 
-class Summa(BinaariOperaatio):
+class Summa(SovellusOperaatio):
     def suorita(self):
         syote = int(self._lue_syote())
         self.sovelluslogiikka.plus(syote)
 
-class Erotus(BinaariOperaatio):
+class Erotus(SovellusOperaatio):
     def suorita(self):
         syote = int(self._lue_syote())
         self.sovelluslogiikka.miinus(syote)
 
-class Nollaus(BinaariOperaatio):
+class Nollaus(SovellusOperaatio):
     def suorita(self):
         self.sovelluslogiikka.nollaa()
 
-class Kumoa(BinaariOperaatio):
+class Kumoa(SovellusOperaatio):
     def suorita(self):
         self.sovelluslogiikka.aseta_arvo(self.vanha_arvo)
 
