@@ -13,6 +13,7 @@ class BinaariOperaatio():
     def __init__(self, sovelluslogiikka, lue_syote):
         self.sovelluslogiikka = sovelluslogiikka
         self._lue_syote = lue_syote
+        self.vanha_arvo = sovelluslogiikka.arvo()
 
     @abstractmethod
     def suorita(self):
@@ -32,6 +33,10 @@ class Nollaus(BinaariOperaatio):
     def suorita(self):
         self.sovelluslogiikka.nollaa()
 
+class Kumoa(BinaariOperaatio):
+    def suorita(self):
+        self.sovelluslogiikka.aseta_arvo(self.vanha_arvo)
+
 class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
@@ -40,7 +45,7 @@ class Kayttoliittyma:
             Komento.SUMMA: Summa(sovelluslogiikka, self._lue_syote),
             Komento.EROTUS: Erotus(sovelluslogiikka, self._lue_syote),
             Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote),
-            # Komento.KUMOA: Kumoa(sovelluslogiikka, self._lue_syote),
+            Komento.KUMOA: Kumoa(sovelluslogiikka, self._lue_syote),
         }
     
     def _lue_syote(self):
