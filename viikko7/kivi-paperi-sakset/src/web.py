@@ -133,11 +133,20 @@ def create_app(test_config=None):
         if request.method == "POST":
             move = (request.form.get("move") or "").strip()
             kps = game_state["kps"]
-            if kps._onko_ok_siirto(move) and game_state["mode"] in ("b", "c"):
-                ai_move = kps._toisen_siirto(move)
-                _record_round(game_state, move, ai_move)
+            if kps._onko_ok_siirto(move):
+                if game_state["mode"] == "a":
+                    if game_state["pending_p1_move"] is None:
+                        game_state["pending_p1_move"] = move
+                    else:
+                        p1_move = game_state["pending_p1_move"]
+                        game_state["pending_p1_move"] = None
+                        _record_round(game_state, p1_move, move)
+                else:
+                    ai_move = kps._toisen_siirto(move)
+                    _record_round(game_state, move, ai_move)
             return redirect(url_for("game"))
 
+        awaiting_p2 = game_state["pending_p1_move"] is not None
         return render_template(
             "game.html",
             mode=game_state["mode"],
@@ -145,8 +154,9 @@ def create_app(test_config=None):
             opponent_label=_opponent_label(game_state["mode"]),
             tuomari=game_state["tuomari"],
             turn_prompt=_turn_prompt(game_state),
+            awaiting_p2=awaiting_p2,
             moves=MOVES,
-            last_round=game_state["last_round"],
+            last_round=None if awaiting_p2 else game_state["last_round"],
         )
 
     return app

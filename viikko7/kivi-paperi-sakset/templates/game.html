@@ -20,6 +20,9 @@
 
   <section aria-label="Vuoro">
     <p>{{ turn_prompt }}</p>
+    {% if awaiting_p2 %}
+    <p>Pelaaja 1 on lukinnut siirtonsa piiloon.</p>
+    {% endif %}
   </section>
 
   {% if last_round %}

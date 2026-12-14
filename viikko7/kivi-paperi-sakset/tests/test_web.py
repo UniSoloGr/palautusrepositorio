@@ -127,3 +127,67 @@ def test_invalid_move_against_ai_does_not_mutate_scores(client):
     assert "data-arena-p1=" not in html
 
 
+def test_hot_seat_pvp_hides_player_one_move_until_player_two_submits(client):
+    client.post("/", data={"mode": "a"})
+
+    # Player 1 submits "k"
+    after_p1 = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    assert after_p1.status_code == 200
+    html_p1 = after_p1.get_data(as_text=True)
+    assert "Toisen pelaajan vuoro" in html_p1
+    assert "Pelitilanne: 0 - 0" in html_p1
+    assert "Tasapelit: 0" in html_p1
+    assert "data-arena-p1=" not in html_p1
+    assert "Pelaaja 1 voitti!" not in html_p1
+    assert "Pelaaja 2 voitti!" not in html_p1
+    assert "Tasapeli!" not in html_p1
+
+    # Invalid move from Player 2 keeps waiting for Player 2
+    after_invalid_p2 = client.post(
+        "/peli", data={"move": "bogus"}, follow_redirects=True
+    )
+    html_invalid = after_invalid_p2.get_data(as_text=True)
+    assert "Toisen pelaajan vuoro" in html_invalid
+    assert "Pelitilanne: 0 - 0" in html_invalid
+
+    # Player 2 submits "p" -> Paperi beats Kivi -> Pelaaja 2 wins
+    after_p2 = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+    assert after_p2.status_code == 200
+    html_p2 = after_p2.get_data(as_text=True)
+    assert "Ensimmäisen pelaajan vuoro" in html_p2
+    assert "Pelitilanne: 0 - 1" in html_p2
+    assert "Tasapelit: 0" in html_p2
+    assert "Pelaaja 2 voitti!" in html_p2
+    assert 'data-arena-p1="k"' in html_p2
+    assert 'data-arena-p2="p"' in html_p2
+
+
+def test_hot_seat_pvp_round_two_hides_pending_move_and_resolves_p1_win_and_draw(client):
+    client.post("/", data={"mode": "a"})
+
+    # Round 1: s vs p -> P1 wins
+    client.post("/peli", data={"move": "s"})
+    r1 = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+    html_r1 = r1.get_data(as_text=True)
+    assert "Pelitilanne: 1 - 0" in html_r1
+    assert "Pelaaja 1 voitti!" in html_r1
+
+    # Round 2 step 1: P1 chooses "k"; arena does not reveal pending move
+    r2_p1 = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    html_r2_p1 = r2_p1.get_data(as_text=True)
+    assert "Toisen pelaajan vuoro" in html_r2_p1
+    assert "Pelitilanne: 1 - 0" in html_r2_p1
+    assert "data-arena-p1=" not in html_r2_p1
+
+    # Round 2 step 2: P2 chooses "k" -> draw
+    r2_p2 = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    html_r2_p2 = r2_p2.get_data(as_text=True)
+    assert "Ensimmäisen pelaajan vuoro" in html_r2_p2
+    assert "Pelitilanne: 1 - 0" in html_r2_p2
+    assert "Tasapelit: 1" in html_r2_p2
+    assert "Tasapeli!" in html_r2_p2
+    assert 'data-arena-p1="k"' in html_r2_p2
+    assert 'data-arena-p2="k"' in html_r2_p2
+
+
+
