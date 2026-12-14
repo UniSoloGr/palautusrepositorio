@@ -1,9 +1,13 @@
 from tuomari import Tuomari
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from tekoaly import Tekoaly
 from tekoaly_parannettu import TekoalyParannettu
+from user_input import IO
 
-class KiviPaperiSakset:
+class KiviPaperiSakset(ABC):
+    def __init__(self, io: IO):
+        self._io = io
+
     def pelaa(self):
         tuomari = Tuomari()
 
@@ -20,7 +24,7 @@ class KiviPaperiSakset:
         print(tuomari)
 
     def _ensimmaisen_siirto(self):
-        return input("Ensimmäisen pelaajan siirto: ")
+        return self._io.lue_syote("Ensimmäisen pelaajan siirto: ")
 
     @abstractmethod
     def _toisen_siirto(self, ensimmaisen_siirto):
@@ -30,12 +34,16 @@ class KiviPaperiSakset:
         return siirto == "k" or siirto == "p" or siirto == "s"
 
 class KPSPelaajaVsPelaaja(KiviPaperiSakset):
+    def __init__(self, io: IO):
+        super().__init__(io)
+
     def _toisen_siirto(self, ensimmaisen_siirto):
-        return input("Toisen pelaajan siirto: ")
+        return self._io.lue_syote("Toisen pelaajan siirto: ")
 
 
 class KPSTekoaly(KiviPaperiSakset):
-    def __init__(self):
+    def __init__(self, io: IO):
+        super().__init__(io)
         self._tekoaly = Tekoaly()
 
     def _toisen_siirto(self, ensimmaisen_siirto):
@@ -43,7 +51,8 @@ class KPSTekoaly(KiviPaperiSakset):
 
 
 class KPSParempiTekoaly(KiviPaperiSakset):
-    def __init__(self):
+    def __init__(self, io: IO):
+        super().__init__(io)
         self._tekoaly = TekoalyParannettu(10)
 
     def _toisen_siirto(self, ensimmaisen_siirto):

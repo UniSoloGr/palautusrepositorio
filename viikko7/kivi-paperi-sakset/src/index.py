@@ -1,11 +1,12 @@
 from kps import KPSPelaajaVsPelaaja, KPSTekoaly, KPSParempiTekoaly
+from user_input import IO
 
 
 def main():
     pelit = {
-        "a": KPSPelaajaVsPelaaja(),
-        "b": KPSTekoaly(),
-        "c": KPSParempiTekoaly(),
+        "a": KPSPelaajaVsPelaaja(IO()),
+        "b": KPSTekoaly(IO()),
+        "c": KPSParempiTekoaly(IO()),
     }
     while True:
         print("Valitse pelataanko"
