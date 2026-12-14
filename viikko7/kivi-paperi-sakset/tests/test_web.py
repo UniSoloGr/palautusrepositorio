@@ -347,11 +347,11 @@ def test_hand_gesture_png_assets_are_served_and_referenced(client, asset):
     assert f"/static/images/{asset}" in game_html
 
 
-def test_web_game_ends_automatically_when_player_one_reaches_five_wins(client):
+def test_web_game_ends_automatically_at_three_zero_with_draws_ignored(client):
     client.post("/", data={"mode": "c"})
 
-    # 4 wins for Player 1 + 1 draw -> game remains active
-    for _ in range(4):
+    # 2 wins + 1 draw -> game remains active
+    for _ in range(2):
         resp = client.post("/peli", data={"move": "p"}, follow_redirects=True)
         html = resp.get_data(as_text=True)
         assert "Kiitos!" not in html
@@ -359,58 +359,92 @@ def test_web_game_ends_automatically_when_player_one_reaches_five_wins(client):
 
     draw_resp = client.post("/peli", data={"move": "k"}, follow_redirects=True)
     draw_html = draw_resp.get_data(as_text=True)
-    assert "Pelitilanne: 4 - 0" in draw_html
+    assert "Pelitilanne: 2 - 0" in draw_html
     assert "Tasapelit: 1" in draw_html
     assert "Kiitos!" not in draw_html
 
-    # 5th win ends the game automatically
+    # 3rd win with a 3-win lead ends the game automatically
     final_resp = client.post("/peli", data={"move": "p"}, follow_redirects=True)
     final_html = final_resp.get_data(as_text=True)
     assert "Kiitos!" in final_html
     assert "Pelaaja 1 voitti pelin!" in final_html
-    assert "Pelitilanne: 5 - 0" in final_html
+    assert "Pelitilanne: 3 - 0" in final_html
     assert "Tasapelit: 1" in final_html
     assert 'name="move"' not in final_html
 
     # Further moves cannot alter final score
     locked_resp = client.post("/peli", data={"move": "p"}, follow_redirects=True)
     locked_html = locked_resp.get_data(as_text=True)
-    assert "Pelitilanne: 5 - 0" in locked_html
-    assert 'data-history-round="7"' not in locked_html
+    assert "Pelitilanne: 3 - 0" in locked_html
+    assert 'data-history-round="5"' not in locked_html
 
 
-def test_web_game_ends_automatically_when_ai_reaches_five_wins(client):
-    client.post("/", data={"mode": "b"})
+def test_web_game_requires_two_win_lead_after_three_wins(client):
+    client.post("/", data={"mode": "c"})
 
-    # Tekoaly cycles p, s, k, p, s -> losing moves are k, p, s, k, p
-    losing_moves = ["k", "p", "s", "k", "p"]
-    for move in losing_moves[:-1]:
+    # KPSParempiTekoaly plays "k": "p" wins, "s" loses
+    for move in ["p", "s", "p", "s"]:  # 2 - 2
         resp = client.post("/peli", data={"move": move}, follow_redirects=True)
         assert "Kiitos!" not in resp.get_data(as_text=True)
 
-    final_resp = client.post("/peli", data={"move": losing_moves[-1]}, follow_redirects=True)
+    # 3 - 2 must NOT end the game (only 1-win lead)
+    three_two = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+    html_3_2 = three_two.get_data(as_text=True)
+    assert "Pelitilanne: 3 - 2" in html_3_2
+    assert "Kiitos!" not in html_3_2
+    assert "Pelaaja 1 voitti pelin!" not in html_3_2
+    assert 'name="move"' in html_3_2
+
+    # 4 - 2 ends the game automatically (3+ wins and 2-win lead)
+    four_two = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+    html_4_2 = four_two.get_data(as_text=True)
+    assert "Pelitilanne: 4 - 2" in html_4_2
+    assert "Kiitos!" in html_4_2
+    assert "Pelaaja 1 voitti pelin!" in html_4_2
+    assert 'name="move"' not in html_4_2
+
+
+def test_web_game_ends_automatically_when_ai_reaches_three_zero(client):
+    client.post("/", data={"mode": "b"})
+
+    # Tekoaly cycles p, s, k -> losing moves are k, p, s
+    for move in ["k", "p"]:
+        resp = client.post("/peli", data={"move": move}, follow_redirects=True)
+        assert "Kiitos!" not in resp.get_data(as_text=True)
+
+    final_resp = client.post("/peli", data={"move": "s"}, follow_redirects=True)
     final_html = final_resp.get_data(as_text=True)
     assert "Kiitos!" in final_html
     assert "Tekoäly voitti pelin!" in final_html
-    assert "Pelitilanne: 0 - 5" in final_html
+    assert "Pelitilanne: 0 - 3" in final_html
     assert 'name="move"' not in final_html
 
 
-def test_pvp_game_ends_automatically_when_player_two_reaches_five_wins(client):
+def test_pvp_game_requires_two_win_lead_before_player_two_wins(client):
     client.post("/", data={"mode": "a"})
 
-    for round_idx in range(5):
-        client.post("/peli", data={"move": "k"})
-        resp = client.post("/peli", data={"move": "p"}, follow_redirects=True)
-        html = resp.get_data(as_text=True)
-        if round_idx < 4:
-            assert "Kiitos!" not in html
-            assert 'name="move"' in html
-        else:
-            assert "Kiitos!" in html
-            assert "Pelaaja 2 voitti pelin!" in html
-            assert "Pelitilanne: 0 - 5" in html
-            assert 'name="move"' not in html
+    # Reach 2 - 2
+    for p1, p2 in [("k", "s"), ("k", "p"), ("k", "s"), ("k", "p")]:
+        client.post("/peli", data={"move": p1})
+        resp = client.post("/peli", data={"move": p2}, follow_redirects=True)
+        assert "Kiitos!" not in resp.get_data(as_text=True)
+
+    # 2 - 3 must stay active (1-win lead)
+    client.post("/peli", data={"move": "k"})
+    two_three = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+    html_2_3 = two_three.get_data(as_text=True)
+    assert "Pelitilanne: 2 - 3" in html_2_3
+    assert "Kiitos!" not in html_2_3
+    assert 'name="move"' in html_2_3
+
+    # 2 - 4 ends the game for Player 2
+    client.post("/peli", data={"move": "k"})
+    two_four = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+    html_2_4 = two_four.get_data(as_text=True)
+    assert "Pelitilanne: 2 - 4" in html_2_4
+    assert "Kiitos!" in html_2_4
+    assert "Pelaaja 2 voitti pelin!" in html_2_4
+    assert 'name="move"' not in html_2_4
 
 
 def test_post_requests_require_valid_csrf_token(app):

@@ -70,30 +70,42 @@ Playing Against Improved AI Resolves Round Correctly
     Click Element    css:button[data-mode="c"]
     Location Should Contain    /peli
     Page Should Contain    Parannettua tekoälyä vastaan
-    Page Should Contain    Ensimmäisenä 5 voittoon
+    Page Should Contain    Vähintään 3 voittoa ja 2 voiton johto
     Click Element    css:button[name="move"][value="p"]
     Wait Until Page Contains    Pelaaja 1 voitti!    timeout=5s
     Page Should Contain    Pelitilanne: 1 - 0
     Wait Until Element Is Visible    css:[data-arena-p1="p"]    timeout=5s
     Wait Until Element Is Visible    css:[data-arena-p2="k"]    timeout=5s
 
-Game Ends Automatically When A Party Reaches Five Wins
+Game Ends Only With At Least Three Wins And Two Win Lead
     Click Element    css:button[data-mode="c"]
     Location Should Contain    /peli
-    FOR    ${round}    IN RANGE    1    5
-        Click Element    css:button[name="move"][value="p"]
-        Wait Until Page Contains    Pelitilanne: ${round} - 0    timeout=5s
-        Page Should Not Contain    Kiitos!
-    END
 
+    # Reach 2 - 2 (p wins against k, s loses against k)
+    Click Element    css:button[name="move"][value="p"]
+    Wait Until Page Contains    Pelitilanne: 1 - 0    timeout=5s
+    Click Element    css:button[name="move"][value="s"]
+    Wait Until Page Contains    Pelitilanne: 1 - 1    timeout=5s
+    Click Element    css:button[name="move"][value="p"]
+    Wait Until Page Contains    Pelitilanne: 2 - 1    timeout=5s
+    Click Element    css:button[name="move"][value="s"]
+    Wait Until Page Contains    Pelitilanne: 2 - 2    timeout=5s
+
+    # 3 - 2 must not end the game yet
+    Click Element    css:button[name="move"][value="p"]
+    Wait Until Page Contains    Pelitilanne: 3 - 2    timeout=5s
+    Page Should Not Contain    Kiitos!
+    Element Should Be Visible    css:button[name="move"][value="p"]
+
+    # 4 - 2 ends the game automatically
     Click Element    css:button[name="move"][value="p"]
     Wait Until Page Contains    Pelaaja 1 voitti pelin!    timeout=5s
     Page Should Contain    Kiitos!
-    Page Should Contain    Pelitilanne: 5 - 0
+    Page Should Contain    Pelitilanne: 4 - 2
     Page Should Not Contain Element    css:button[name="move"]
     Wait Until Element Is Visible    css:[data-arena-p1="p"]    timeout=5s
     Wait Until Element Is Visible    css:[data-arena-p2="k"]    timeout=5s
-    Element Should Be Visible    css:[data-history-round="5"]
+    Element Should Be Visible    css:[data-history-round="6"]
 
 *** Keywords ***
 Start Server And Browser
