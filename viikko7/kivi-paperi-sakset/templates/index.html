@@ -4,12 +4,18 @@
 <section>
   <h1>Kivi, Paperi, Sakset</h1>
   <p>Valitse pelimuoto</p>
+  {% if error %}
+  <p role="alert">{{ error }}</p>
+  {% endif %}
   <div>
     {% for code, label in modes %}
-    <div>
-      <span>({{ code }})</span>
-      <span>{{ label }}</span>
-    </div>
+    <form method="post" action="{{ url_for('index') }}">
+      <input type="hidden" name="mode" value="{{ code }}" />
+      <button type="submit">
+        <span>({{ code }})</span>
+        <span>{{ label }}</span>
+      </button>
+    </form>
     {% endfor %}
   </div>
 </section>

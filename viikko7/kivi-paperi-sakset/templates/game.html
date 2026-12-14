@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ mode_label }} — Kivi, Paperi, Sakset{% endblock %}
+
+{% block content %}
+<section>
+  <header>
+    <h1>Kivi, Paperi, Sakset</h1>
+    <p>{{ mode_label }}</p>
+  </header>
+
+  <section aria-label="Pistetaulukko">
+    <p>Pelitilanne: {{ tuomari.ekan_pisteet }} - {{ tuomari.tokan_pisteet }}</p>
+    <div>
+      <span>Pelaaja 1: {{ tuomari.ekan_pisteet }}</span>
+      <span>{{ opponent_label }}: {{ tuomari.tokan_pisteet }}</span>
+      <span>Tasapelit: {{ tuomari.tasapelit }}</span>
+    </div>
+  </section>
+
+  <section aria-label="Vuoro">
+    <p>{{ turn_prompt }}</p>
+  </section>
+
+  <section aria-label="Siirron valinta">
+    <form method="post" action="{{ url_for('game') }}">
+      {% for code, label in moves %}
+      <button type="submit" name="move" value="{{ code }}">
+        {{ label }}
+      </button>
+      {% endfor %}
+    </form>
+  </section>
+</section>
+{% endblock %}
