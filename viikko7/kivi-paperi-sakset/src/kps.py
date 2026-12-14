@@ -1,6 +1,7 @@
 from tuomari import Tuomari
 from abc import abstractmethod
 from tekoaly import Tekoaly
+from tekoaly_parannettu import TekoalyParannettu
 
 class KiviPaperiSakset:
     def pelaa(self):
@@ -36,6 +37,14 @@ class KPSPelaajaVsPelaaja(KiviPaperiSakset):
 class KPSTekoaly(KiviPaperiSakset):
     def __init__(self):
         self._tekoaly = Tekoaly()
+
+    def _toisen_siirto(self, ensimmaisen_siirto):
+        return self._tekoaly.anna_siirto()
+
+
+class KPSParempiTekoaly(KiviPaperiSakset):
+    def __init__(self):
+        self._tekoaly = TekoalyParannettu(10)
 
     def _toisen_siirto(self, ensimmaisen_siirto):
         return self._tekoaly.anna_siirto()

@@ -1,5 +1,4 @@
-from kps import KPSPelaajaVsPelaaja, KPSTekoaly
-from kps_parempi_tekoaly import KPSParempiTekoaly
+from kps import KPSPelaajaVsPelaaja, KPSTekoaly, KPSParempiTekoaly
 
 
 def main():
