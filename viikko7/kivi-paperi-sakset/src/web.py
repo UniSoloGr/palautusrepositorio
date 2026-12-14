@@ -35,6 +35,8 @@ MOVES = (
     ("s", "Sakset"),
 )
 
+MOVE_LABELS = dict(MOVES)
+
 
 def _opponent_label(mode):
     return "Pelaaja 2" if mode == "a" else "Tekoäly"
@@ -48,12 +50,34 @@ def _turn_prompt(game_state):
     return "Valitse siirtosi"
 
 
+def _record_round(game_state, p1_move, p2_move):
+    tuomari = game_state["tuomari"]
+    before = (tuomari.ekan_pisteet, tuomari.tokan_pisteet, tuomari.tasapelit)
+    tuomari.kirjaa_siirto(p1_move, p2_move)
+
+    if tuomari.ekan_pisteet > before[0]:
+        outcome = "Pelaaja 1 voitti!"
+    elif tuomari.tokan_pisteet > before[1]:
+        outcome = f"{_opponent_label(game_state['mode'])} voitti!"
+    else:
+        outcome = "Tasapeli!"
+
+    game_state["last_round"] = {
+        "p1_move": p1_move,
+        "p2_move": p2_move,
+        "p1_label": MOVE_LABELS[p1_move],
+        "p2_label": MOVE_LABELS[p2_move],
+        "outcome": outcome,
+    }
+
+
 def _new_game_state(mode):
     return {
         "mode": mode,
         "tuomari": Tuomari(),
         "kps": MODE_FACTORIES[mode](),
         "pending_p1_move": None,
+        "last_round": None,
         "history": [],
         "ended": False,
     }
@@ -100,11 +124,19 @@ def create_app(test_config=None):
 
         return render_template("index.html", modes=GAME_MODES)
 
-    @app.get("/peli")
+    @app.route("/peli", methods=["GET", "POST"])
     def game():
         game_state = get_current_game()
         if game_state is None:
             return redirect(url_for("index"))
+
+        if request.method == "POST":
+            move = (request.form.get("move") or "").strip()
+            kps = game_state["kps"]
+            if kps._onko_ok_siirto(move) and game_state["mode"] in ("b", "c"):
+                ai_move = kps._toisen_siirto(move)
+                _record_round(game_state, move, ai_move)
+            return redirect(url_for("game"))
 
         return render_template(
             "game.html",
@@ -114,6 +146,7 @@ def create_app(test_config=None):
             tuomari=game_state["tuomari"],
             turn_prompt=_turn_prompt(game_state),
             moves=MOVES,
+            last_round=game_state["last_round"],
         )
 
     return app

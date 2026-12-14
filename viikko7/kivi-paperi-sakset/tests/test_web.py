@@ -69,3 +69,61 @@ def test_invalid_mode_selection_is_rejected(client):
     assert follow_up.status_code == 302
     assert follow_up.headers["Location"].endswith("/")
 
+
+def test_playing_multiple_rounds_against_basic_ai_updates_scores_and_arena(client):
+    client.post("/", data={"mode": "b"})
+
+    # Tekoaly plays "p" first: Kivi vs Paperi -> Tekoäly wins
+    r1 = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    assert r1.status_code == 200
+    html1 = r1.get_data(as_text=True)
+    assert "Pelitilanne: 0 - 1" in html1
+    assert "Tasapelit: 0" in html1
+    assert "Tekoäly voitti!" in html1
+    assert 'data-arena-p1="k"' in html1
+    assert 'data-arena-p2="p"' in html1
+
+    # Tekoaly plays "s" second: Kivi vs Sakset -> Pelaaja 1 wins
+    r2 = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    html2 = r2.get_data(as_text=True)
+    assert "Pelitilanne: 1 - 1" in html2
+    assert "Tasapelit: 0" in html2
+    assert "Pelaaja 1 voitti!" in html2
+    assert 'data-arena-p1="k"' in html2
+    assert 'data-arena-p2="s"' in html2
+
+    # Tekoaly plays "k" third: Kivi vs Kivi -> Tasapeli
+    r3 = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    html3 = r3.get_data(as_text=True)
+    assert "Pelitilanne: 1 - 1" in html3
+    assert "Tasapelit: 1" in html3
+    assert "Tasapeli!" in html3
+    assert 'data-arena-p1="k"' in html3
+    assert 'data-arena-p2="k"' in html3
+
+
+def test_playing_rounds_against_improved_ai_updates_scores_and_arena(client):
+    client.post("/", data={"mode": "c"})
+
+    # TekoalyParannettu initially plays "k": Paperi vs Kivi -> Pelaaja 1 wins
+    r1 = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+    assert r1.status_code == 200
+    html1 = r1.get_data(as_text=True)
+    assert "Pelitilanne: 1 - 0" in html1
+    assert "Tasapelit: 0" in html1
+    assert "Pelaaja 1 voitti!" in html1
+    assert 'data-arena-p1="p"' in html1
+    assert 'data-arena-p2="k"' in html1
+
+
+def test_invalid_move_against_ai_does_not_mutate_scores(client):
+    client.post("/", data={"mode": "b"})
+
+    response = client.post("/peli", data={"move": "invalid"}, follow_redirects=True)
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Pelitilanne: 0 - 0" in html
+    assert "Tasapelit: 0" in html
+    assert "data-arena-p1=" not in html
+
+

@@ -22,6 +22,21 @@
     <p>{{ turn_prompt }}</p>
   </section>
 
+  {% if last_round %}
+  <section aria-label="Vs-areena">
+    <div data-arena-p1="{{ last_round.p1_move }}">
+      <span>Pelaaja 1</span>
+      <strong>{{ last_round.p1_label }}</strong>
+    </div>
+    <span>VS</span>
+    <div data-arena-p2="{{ last_round.p2_move }}">
+      <span>{{ opponent_label }}</span>
+      <strong>{{ last_round.p2_label }}</strong>
+    </div>
+    <p role="status">{{ last_round.outcome }}</p>
+  </section>
+  {% endif %}
+
   <section aria-label="Siirron valinta">
     <form method="post" action="{{ url_for('game') }}">
       {% for code, label in moves %}
