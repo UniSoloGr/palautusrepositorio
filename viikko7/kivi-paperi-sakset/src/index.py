@@ -1,5 +1,4 @@
-from kps import KPSPelaajaVsPelaaja
-from kps_tekoaly import KPSTekoaly
+from kps import KPSPelaajaVsPelaaja, KPSTekoaly
 from kps_parempi_tekoaly import KPSParempiTekoaly
 
 

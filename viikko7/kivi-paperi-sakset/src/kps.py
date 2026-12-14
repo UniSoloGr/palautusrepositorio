@@ -31,3 +31,11 @@ class KiviPaperiSakset:
 class KPSPelaajaVsPelaaja(KiviPaperiSakset):
     def _toisen_siirto(self, ensimmaisen_siirto):
         return input("Toisen pelaajan siirto: ")
+
+
+class KPSTekoaly(KiviPaperiSakset):
+    def __init__(self):
+        self._tekoaly = Tekoaly()
+
+    def _toisen_siirto(self, ensimmaisen_siirto):
+        return self._tekoaly.anna_siirto()
