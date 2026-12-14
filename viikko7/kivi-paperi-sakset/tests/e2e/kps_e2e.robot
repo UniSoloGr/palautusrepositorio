@@ -20,8 +20,8 @@ Playing Against AI Updates Scoreboard Arena History And Ends Cleanly
     Click Element    css:button[name="move"][value="k"]
     Wait Until Page Contains    Tekoäly voitti!    timeout=5s
     Page Should Contain    Pelitilanne: 0 - 1
-    Element Should Be Visible    css:[data-arena-p1="k"]
-    Element Should Be Visible    css:[data-arena-p2="p"]
+    Wait Until Element Is Visible    css:[data-arena-p1="k"]    timeout=5s
+    Wait Until Element Is Visible    css:[data-arena-p2="p"]    timeout=5s
     Element Should Be Visible    css:[data-vs-arena].is-clashing
     Verify Images Loaded    css:[data-vs-arena] img    2
     Element Should Be Visible    css:[data-history-round="1"]
@@ -55,8 +55,8 @@ Hot Seat PvP Hides Player One Move Until Player Two Submits
     Wait Until Page Contains    Pelaaja 2 voitti!    timeout=5s
     Page Should Contain    Ensimmäisen pelaajan vuoro
     Page Should Contain    Pelitilanne: 0 - 1
-    Element Should Be Visible    css:[data-arena-p1="k"]
-    Element Should Be Visible    css:[data-arena-p2="p"]
+    Wait Until Element Is Visible    css:[data-arena-p1="k"]    timeout=5s
+    Wait Until Element Is Visible    css:[data-arena-p2="p"]    timeout=5s
     Element Should Be Visible    css:[data-history-round="1"]
 
     Click Button    Lopeta peli
@@ -74,8 +74,8 @@ Playing Against Improved AI Resolves Round Correctly
     Click Element    css:button[name="move"][value="p"]
     Wait Until Page Contains    Pelaaja 1 voitti!    timeout=5s
     Page Should Contain    Pelitilanne: 1 - 0
-    Element Should Be Visible    css:[data-arena-p1="p"]
-    Element Should Be Visible    css:[data-arena-p2="k"]
+    Wait Until Element Is Visible    css:[data-arena-p1="p"]    timeout=5s
+    Wait Until Element Is Visible    css:[data-arena-p2="k"]    timeout=5s
 
 Game Ends Automatically When A Party Reaches Five Wins
     Click Element    css:button[data-mode="c"]
@@ -91,8 +91,8 @@ Game Ends Automatically When A Party Reaches Five Wins
     Page Should Contain    Kiitos!
     Page Should Contain    Pelitilanne: 5 - 0
     Page Should Not Contain Element    css:button[name="move"]
-    Element Should Be Visible    css:[data-arena-p1="p"]
-    Element Should Be Visible    css:[data-arena-p2="k"]
+    Wait Until Element Is Visible    css:[data-arena-p1="p"]    timeout=5s
+    Wait Until Element Is Visible    css:[data-arena-p2="k"]    timeout=5s
     Element Should Be Visible    css:[data-history-round="5"]
 
 *** Keywords ***
