@@ -71,6 +71,7 @@
     <p class="summary-score">Tasapelit: {{ tuomari.tasapelit }}</p>
     <div class="game-controls">
       <form method="post" action="{{ url_for('restart_game') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <button class="btn btn-primary" type="submit">Uusi peli</button>
       </form>
       <a class="btn btn-ghost" href="{{ url_for('index') }}">Vaihda pelimuotoa</a>
@@ -113,6 +114,7 @@
 
   <section class="panel" aria-label="Siirron valinta">
     <form class="move-grid" method="post" action="{{ url_for('game') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       {% for code, label in moves %}
       <button class="move-card" type="submit" name="move" value="{{ code }}">
         <img
@@ -127,6 +129,7 @@
 
   <section class="game-controls" aria-label="Pelin hallinta">
     <form method="post" action="{{ url_for('end_game') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <button class="btn btn-danger" type="submit">Lopeta peli</button>
     </form>
     <a class="btn btn-ghost" href="{{ url_for('index') }}">Vaihda pelimuotoa</a>

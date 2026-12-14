@@ -15,6 +15,7 @@
   <div class="mode-grid">
     {% for code, label in modes %}
     <form class="mode-form" method="post" action="{{ url_for('index') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
       <input type="hidden" name="mode" value="{{ code }}" />
       <button class="mode-card" type="submit" data-mode="{{ code }}">
         <span class="mode-code">{{ code }}</span>

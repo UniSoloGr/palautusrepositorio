@@ -1,9 +1,10 @@
 import os
+import secrets
 import sys
 from pathlib import Path
 from uuid import uuid4
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, abort, redirect, render_template, request, session, url_for
 
 SRC_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SRC_DIR.parent
@@ -107,6 +108,23 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     game_sessions = {}
+
+    def get_csrf_token():
+        token = session.get("csrf_token")
+        if not token:
+            token = secrets.token_urlsafe(32)
+            session["csrf_token"] = token
+        return token
+
+    app.jinja_env.globals["csrf_token"] = get_csrf_token
+
+    @app.before_request
+    def verify_csrf():
+        if request.method == "POST":
+            expected = session.get("csrf_token")
+            submitted = request.form.get("csrf_token") or ""
+            if not expected or not secrets.compare_digest(expected, submitted):
+                abort(400)
 
     def get_current_game():
         session_id = session.get("session_id")

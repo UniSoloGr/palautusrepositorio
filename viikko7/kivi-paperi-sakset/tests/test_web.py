@@ -1,6 +1,30 @@
+import re
+
 import pytest
 
 from web import create_app
+
+
+def _extract_csrf_token(html):
+    match = re.search(r'name="csrf_token"\s+value="([^"]+)"', html)
+    assert match is not None, "Expected hidden csrf_token input in HTML"
+    return match.group(1)
+
+
+class _CsrfClient:
+    def __init__(self, test_client):
+        self._client = test_client
+        self._token = None
+
+    def get(self, *args, **kwargs):
+        return self._client.get(*args, **kwargs)
+
+    def post(self, path, data=None, **kwargs):
+        if self._token is None:
+            self._token = _extract_csrf_token(self._client.get("/").get_data(as_text=True))
+        payload = dict(data or {})
+        payload.setdefault("csrf_token", self._token)
+        return self._client.post(path, data=payload, **kwargs)
 
 
 @pytest.fixture
@@ -10,8 +34,8 @@ def app():
 
 @pytest.fixture
 def client(app):
-    with app.test_client() as client:
-        yield client
+    with app.test_client() as test_client:
+        yield _CsrfClient(test_client)
 
 
 def test_home_page_renders_title_and_game_modes(client):
@@ -216,8 +240,8 @@ def test_recent_rounds_history_displays_completed_rounds_in_order(client):
 
 
 def test_multiple_clients_have_isolated_sessions_scores_pending_moves_and_history(app):
-    client_one = app.test_client()
-    client_two = app.test_client()
+    client_one = _CsrfClient(app.test_client())
+    client_two = _CsrfClient(app.test_client())
 
     client_one.post("/", data={"mode": "b"})
     client_one.post("/peli", data={"move": "k"})
@@ -387,6 +411,44 @@ def test_pvp_game_ends_automatically_when_player_two_reaches_five_wins(client):
             assert "Pelaaja 2 voitti pelin!" in html
             assert "Pelitilanne: 0 - 5" in html
             assert 'name="move"' not in html
+
+
+def test_post_requests_require_valid_csrf_token(app):
+    raw_client = app.test_client()
+
+    # POST / without CSRF token is rejected
+    assert raw_client.post("/", data={"mode": "b"}).status_code == 400
+
+    # Fetch valid token from home page and start a game
+    home_html = raw_client.get("/").get_data(as_text=True)
+    token = _extract_csrf_token(home_html)
+
+    # Wrong CSRF token is rejected
+    assert (
+        raw_client.post("/", data={"mode": "b", "csrf_token": "wrong-token"}).status_code
+        == 400
+    )
+
+    # Valid CSRF token succeeds
+    start = raw_client.post("/", data={"mode": "b", "csrf_token": token})
+    assert start.status_code == 302
+
+    # Mutating game endpoints reject missing/invalid tokens without changing state
+    assert raw_client.post("/peli", data={"move": "k"}).status_code == 400
+    assert (
+        raw_client.post(
+            "/peli", data={"move": "k", "csrf_token": "invalid"}
+        ).status_code
+        == 400
+    )
+    assert raw_client.post("/peli/lopeta").status_code == 400
+    assert raw_client.post("/peli/uusi").status_code == 400
+
+    # Game page stays unmutated and renders the explicit hidden CSRF field
+    game_html = raw_client.get("/peli").get_data(as_text=True)
+    assert "Pelitilanne: 0 - 0" in game_html
+    assert _extract_csrf_token(game_html) == token
+
 
 
 
