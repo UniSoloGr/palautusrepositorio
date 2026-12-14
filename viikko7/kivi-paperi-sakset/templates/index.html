@@ -2,18 +2,23 @@
 
 {% block content %}
 <section>
-  <h1>Kivi, Paperi, Sakset</h1>
-  <p>Valitse pelimuoto</p>
+  <header class="hero-header">
+    <span class="arcade-badge">Arcade Arena</span>
+    <h1 class="arcade-title">Kivi, Paperi, Sakset</h1>
+    <p class="arcade-subtitle">Valitse pelimuoto</p>
+  </header>
+
   {% if error %}
-  <p role="alert">{{ error }}</p>
+  <p class="alert-banner" role="alert">{{ error }}</p>
   {% endif %}
-  <div>
+
+  <div class="mode-grid">
     {% for code, label in modes %}
-    <form method="post" action="{{ url_for('index') }}">
+    <form class="mode-form" method="post" action="{{ url_for('index') }}">
       <input type="hidden" name="mode" value="{{ code }}" />
-      <button type="submit">
-        <span>({{ code }})</span>
-        <span>{{ label }}</span>
+      <button class="mode-card" type="submit" data-mode="{{ code }}">
+        <span class="mode-code">{{ code }}</span>
+        <span class="mode-label">{{ label }}</span>
       </button>
     </form>
     {% endfor %}

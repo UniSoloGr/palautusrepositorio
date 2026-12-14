@@ -312,6 +312,18 @@ def test_ending_pvp_game_with_pending_move_does_not_score_incomplete_round(clien
     assert "data-arena-p1=" not in html
 
 
+@pytest.mark.parametrize("asset", ["kivi.png", "paperi.png", "sakset.png"])
+def test_hand_gesture_png_assets_are_served_and_referenced(client, asset):
+    response = client.get(f"/static/images/{asset}")
+    assert response.status_code == 200
+    assert response.data.startswith(b"\x89PNG\r\n\x1a\n")
+
+    client.post("/", data={"mode": "b"})
+    game_html = client.get("/peli").get_data(as_text=True)
+    assert f"/static/images/{asset}" in game_html
+
+
+
 
 
 

@@ -2,79 +2,110 @@
 
 {% block title %}{{ mode_label }} — Kivi, Paperi, Sakset{% endblock %}
 
+{% set move_images = {'k': 'images/kivi.png', 'p': 'images/paperi.png', 's': 'images/sakset.png'} %}
+
 {% block content %}
 <section>
-  <header>
-    <h1>Kivi, Paperi, Sakset</h1>
-    <p>{{ mode_label }}</p>
+  <header class="hero-header">
+    <span class="arcade-badge">{{ mode_label }}</span>
+    <h1 class="arcade-title">Kivi, Paperi, Sakset</h1>
   </header>
 
-  <section aria-label="Pistetaulukko">
-    <p>Pelitilanne: {{ tuomari.ekan_pisteet }} - {{ tuomari.tokan_pisteet }}</p>
-    <div>
-      <span>Pelaaja 1: {{ tuomari.ekan_pisteet }}</span>
-      <span>{{ opponent_label }}: {{ tuomari.tokan_pisteet }}</span>
-      <span>Tasapelit: {{ tuomari.tasapelit }}</span>
+  <section class="panel scoreboard" aria-label="Pistetaulukko">
+    <p class="scoreboard-headline">
+      Pelitilanne: {{ tuomari.ekan_pisteet }} - {{ tuomari.tokan_pisteet }}
+    </p>
+    <div class="score-tiles">
+      <div class="score-tile score-tile--p1">
+        <span class="score-tile-label">Pelaaja 1</span>
+        <span class="score-tile-value">{{ tuomari.ekan_pisteet }}</span>
+      </div>
+      <div class="score-tile score-tile--p2">
+        <span class="score-tile-label">{{ opponent_label }}</span>
+        <span class="score-tile-value">{{ tuomari.tokan_pisteet }}</span>
+      </div>
+      <div class="score-tile score-tile--draw">
+        <span class="score-tile-label">Tasapelit: {{ tuomari.tasapelit }}</span>
+        <span class="score-tile-value">{{ tuomari.tasapelit }}</span>
+      </div>
     </div>
   </section>
 
   {% if ended %}
-  <section aria-label="Pelin lopputulos">
-    <h2>Kiitos!</h2>
-    <p>Lopputulos: {{ tuomari.ekan_pisteet }} - {{ tuomari.tokan_pisteet }}</p>
-    <p>Tasapelit: {{ tuomari.tasapelit }}</p>
-    <div>
+  <section class="panel summary-panel" aria-label="Pelin lopputulos">
+    <h2 class="summary-title">Kiitos!</h2>
+    <p class="summary-score">
+      Lopputulos: {{ tuomari.ekan_pisteet }} - {{ tuomari.tokan_pisteet }}
+    </p>
+    <p class="summary-score">Tasapelit: {{ tuomari.tasapelit }}</p>
+    <div class="game-controls">
       <form method="post" action="{{ url_for('restart_game') }}">
-        <button type="submit">Uusi peli</button>
+        <button class="btn btn-primary" type="submit">Uusi peli</button>
       </form>
-      <a href="{{ url_for('index') }}">Vaihda pelimuotoa</a>
+      <a class="btn btn-ghost" href="{{ url_for('index') }}">Vaihda pelimuotoa</a>
     </div>
   </section>
   {% else %}
-  <section aria-label="Vuoro">
-    <p>{{ turn_prompt }}</p>
+  <section class="turn-banner {% if awaiting_p2 %}turn-banner--p2{% endif %}" aria-label="Vuoro">
+    <p class="turn-prompt">{{ turn_prompt }}</p>
     {% if awaiting_p2 %}
-    <p>Pelaaja 1 on lukinnut siirtonsa piiloon.</p>
+    <p class="turn-hint">Pelaaja 1 on lukinnut siirtonsa piiloon.</p>
     {% endif %}
   </section>
 
   {% if last_round %}
-  <section aria-label="Vs-areena">
-    <div data-arena-p1="{{ last_round.p1_move }}">
-      <span>Pelaaja 1</span>
-      <strong>{{ last_round.p1_label }}</strong>
+  <section class="panel vs-arena" data-vs-arena aria-label="Vs-areena">
+    <div class="arena-fighters">
+      <div class="arena-fighter arena-fighter--left" data-arena-p1="{{ last_round.p1_move }}">
+        <span class="arena-fighter-role">Pelaaja 1</span>
+        <img
+          class="arena-gesture"
+          src="{{ url_for('static', filename=move_images[last_round.p1_move]) }}"
+          alt="{{ last_round.p1_label }}"
+        />
+        <strong class="arena-move-name">{{ last_round.p1_label }}</strong>
+      </div>
+      <span class="arena-vs">VS</span>
+      <div class="arena-fighter arena-fighter--right" data-arena-p2="{{ last_round.p2_move }}">
+        <span class="arena-fighter-role">{{ opponent_label }}</span>
+        <img
+          class="arena-gesture"
+          src="{{ url_for('static', filename=move_images[last_round.p2_move]) }}"
+          alt="{{ last_round.p2_label }}"
+        />
+        <strong class="arena-move-name">{{ last_round.p2_label }}</strong>
+      </div>
     </div>
-    <span>VS</span>
-    <div data-arena-p2="{{ last_round.p2_move }}">
-      <span>{{ opponent_label }}</span>
-      <strong>{{ last_round.p2_label }}</strong>
-    </div>
-    <p role="status">{{ last_round.outcome }}</p>
+    <p class="outcome-banner" role="status">{{ last_round.outcome }}</p>
   </section>
   {% endif %}
 
-  <section aria-label="Siirron valinta">
-    <form method="post" action="{{ url_for('game') }}">
+  <section class="panel" aria-label="Siirron valinta">
+    <form class="move-grid" method="post" action="{{ url_for('game') }}">
       {% for code, label in moves %}
-      <button type="submit" name="move" value="{{ code }}">
-        {{ label }}
+      <button class="move-card" type="submit" name="move" value="{{ code }}">
+        <img
+          src="{{ url_for('static', filename=move_images[code]) }}"
+          alt="{{ label }}"
+        />
+        <span class="move-card-label">{{ label }}</span>
       </button>
       {% endfor %}
     </form>
   </section>
 
-  <section aria-label="Pelin hallinta">
+  <section class="game-controls" aria-label="Pelin hallinta">
     <form method="post" action="{{ url_for('end_game') }}">
-      <button type="submit">Lopeta peli</button>
+      <button class="btn btn-danger" type="submit">Lopeta peli</button>
     </form>
-    <a href="{{ url_for('index') }}">Vaihda pelimuotoa</a>
+    <a class="btn btn-ghost" href="{{ url_for('index') }}">Vaihda pelimuotoa</a>
   </section>
   {% endif %}
 
   {% if history %}
-  <section aria-label="Kierroshistoria">
-    <h2>Kierroshistoria</h2>
-    <table>
+  <section class="panel" aria-label="Kierroshistoria">
+    <h2 class="history-title">Kierroshistoria</h2>
+    <table class="history-table">
       <thead>
         <tr>
           <th>#</th>
