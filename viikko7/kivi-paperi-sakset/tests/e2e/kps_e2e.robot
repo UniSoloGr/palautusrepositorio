@@ -1,0 +1,104 @@
+*** Settings ***
+Library           SeleniumLibrary
+Library           AppServerLibrary.py
+Suite Setup       Start Server And Browser
+Suite Teardown    Stop Browser And Server
+Test Setup        Reset To Home Page
+
+*** Variables ***
+${BASE_URL}       ${EMPTY}
+
+*** Test Cases ***
+Playing Against AI Updates Scoreboard Arena History And Ends Cleanly
+    Page Should Contain    Kivi, Paperi, Sakset
+    Click Element    css:button[data-mode="b"]
+    Location Should Contain    /peli
+    Page Should Contain    Pelitilanne: 0 - 0
+    Page Should Contain    Valitse siirtosi
+    Verify Hand Gesture Images Loaded
+
+    Click Element    css:button[name="move"][value="k"]
+    Wait Until Page Contains    Tekoäly voitti!    timeout=5s
+    Page Should Contain    Pelitilanne: 0 - 1
+    Element Should Be Visible    css:[data-arena-p1="k"]
+    Element Should Be Visible    css:[data-arena-p2="p"]
+    Element Should Be Visible    css:[data-vs-arena].is-clashing
+    Verify Images Loaded    css:[data-vs-arena] img    2
+    Element Should Be Visible    css:[data-history-round="1"]
+
+    Click Element    css:button[name="move"][value="k"]
+    Wait Until Page Contains    Pelaaja 1 voitti!    timeout=5s
+    Page Should Contain    Pelitilanne: 1 - 1
+    Element Should Be Visible    css:[data-history-round="2"]
+
+    Click Button    Lopeta peli
+    Wait Until Page Contains    Kiitos!    timeout=5s
+    Page Should Contain    Pelitilanne: 1 - 1
+    Page Should Not Contain Element    css:button[name="move"]
+
+    Click Link    Vaihda pelimuotoa
+    Wait Until Page Contains    Valitse pelimuoto    timeout=5s
+    Page Should Contain    Ihmistä vastaan
+
+Hot Seat PvP Hides Player One Move Until Player Two Submits
+    Click Element    css:button[data-mode="a"]
+    Location Should Contain    /peli
+    Page Should Contain    Ensimmäisen pelaajan vuoro
+    Page Should Contain    Pelitilanne: 0 - 0
+
+    Click Element    css:button[name="move"][value="k"]
+    Wait Until Page Contains    Toisen pelaajan vuoro    timeout=5s
+    Page Should Contain    Pelitilanne: 0 - 0
+    Page Should Not Contain Element    css:[data-arena-p1]
+
+    Click Element    css:button[name="move"][value="p"]
+    Wait Until Page Contains    Pelaaja 2 voitti!    timeout=5s
+    Page Should Contain    Ensimmäisen pelaajan vuoro
+    Page Should Contain    Pelitilanne: 0 - 1
+    Element Should Be Visible    css:[data-arena-p1="k"]
+    Element Should Be Visible    css:[data-arena-p2="p"]
+    Element Should Be Visible    css:[data-history-round="1"]
+
+    Click Button    Lopeta peli
+    Wait Until Page Contains    Kiitos!    timeout=5s
+    Click Button    Uusi peli
+    Wait Until Page Contains    Pelitilanne: 0 - 0    timeout=5s
+    Page Should Not Contain    Kiitos!
+    Page Should Not Contain Element    css:[data-history-round="1"]
+
+Playing Against Improved AI Resolves Round Correctly
+    Click Element    css:button[data-mode="c"]
+    Location Should Contain    /peli
+    Page Should Contain    Parannettua tekoälyä vastaan
+    Click Element    css:button[name="move"][value="p"]
+    Wait Until Page Contains    Pelaaja 1 voitti!    timeout=5s
+    Page Should Contain    Pelitilanne: 1 - 0
+    Element Should Be Visible    css:[data-arena-p1="p"]
+    Element Should Be Visible    css:[data-arena-p2="k"]
+
+*** Keywords ***
+Start Server And Browser
+    ${url}=    Start App Server
+    Set Suite Variable    ${BASE_URL}    ${url}
+    Open Browser    ${BASE_URL}    headlessfirefox
+    Set Window Size    1280    900
+
+Stop Browser And Server
+    Close All Browsers
+    Stop App Server
+
+Reset To Home Page
+    Delete All Cookies
+    Go To    ${BASE_URL}
+
+Verify Hand Gesture Images Loaded
+    Verify Images Loaded    css:.move-card img    3
+
+Verify Images Loaded
+    [Arguments]    ${selector}    ${expected_count}
+    @{images}=    Get WebElements    ${selector}
+    Length Should Be    ${images}    ${expected_count}
+    FOR    ${img}    IN    @{images}
+        ${loaded}=    Execute Javascript    return arguments[0].complete && arguments[0].naturalWidth > 0;    ARGUMENTS    ${img}
+        Should Be True    ${loaded}
+    END
