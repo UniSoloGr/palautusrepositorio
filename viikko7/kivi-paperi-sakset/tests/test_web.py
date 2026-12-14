@@ -484,9 +484,23 @@ def test_post_requests_require_valid_csrf_token(app):
     assert _extract_csrf_token(game_html) == token
 
 
+def test_default_app_config_uses_random_secret_and_hardened_session_cookies(monkeypatch):
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    app_one = create_app()
+    app_two = create_app()
+
+    assert app_one.config["SECRET_KEY"] != "dev-secret-key"
+    assert len(app_one.config["SECRET_KEY"]) >= 32
+    assert app_one.config["SECRET_KEY"] != app_two.config["SECRET_KEY"]
+    assert app_one.config["SESSION_COOKIE_HTTPONLY"] is True
+    assert app_one.config["SESSION_COOKIE_SAMESITE"] == "Lax"
 
 
+@pytest.mark.parametrize("endpoint", ["/peli", "/peli/lopeta", "/peli/uusi"])
+def test_sessionless_post_endpoints_redirect_to_home(client, endpoint):
+    response = client.post(endpoint, data={"move": "k"})
 
-
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/")
 
 
