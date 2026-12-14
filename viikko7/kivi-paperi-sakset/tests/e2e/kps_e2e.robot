@@ -70,11 +70,30 @@ Playing Against Improved AI Resolves Round Correctly
     Click Element    css:button[data-mode="c"]
     Location Should Contain    /peli
     Page Should Contain    Parannettua tekoälyä vastaan
+    Page Should Contain    Ensimmäisenä 5 voittoon
     Click Element    css:button[name="move"][value="p"]
     Wait Until Page Contains    Pelaaja 1 voitti!    timeout=5s
     Page Should Contain    Pelitilanne: 1 - 0
     Element Should Be Visible    css:[data-arena-p1="p"]
     Element Should Be Visible    css:[data-arena-p2="k"]
+
+Game Ends Automatically When A Party Reaches Five Wins
+    Click Element    css:button[data-mode="c"]
+    Location Should Contain    /peli
+    FOR    ${round}    IN RANGE    1    5
+        Click Element    css:button[name="move"][value="p"]
+        Wait Until Page Contains    Pelitilanne: ${round} - 0    timeout=5s
+        Page Should Not Contain    Kiitos!
+    END
+
+    Click Element    css:button[name="move"][value="p"]
+    Wait Until Page Contains    Pelaaja 1 voitti pelin!    timeout=5s
+    Page Should Contain    Kiitos!
+    Page Should Contain    Pelitilanne: 5 - 0
+    Page Should Not Contain Element    css:button[name="move"]
+    Element Should Be Visible    css:[data-arena-p1="p"]
+    Element Should Be Visible    css:[data-arena-p2="k"]
+    Element Should Be Visible    css:[data-history-round="5"]
 
 *** Keywords ***
 Start Server And Browser
