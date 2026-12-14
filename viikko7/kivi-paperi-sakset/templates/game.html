@@ -18,6 +18,19 @@
     </div>
   </section>
 
+  {% if ended %}
+  <section aria-label="Pelin lopputulos">
+    <h2>Kiitos!</h2>
+    <p>Lopputulos: {{ tuomari.ekan_pisteet }} - {{ tuomari.tokan_pisteet }}</p>
+    <p>Tasapelit: {{ tuomari.tasapelit }}</p>
+    <div>
+      <form method="post" action="{{ url_for('restart_game') }}">
+        <button type="submit">Uusi peli</button>
+      </form>
+      <a href="{{ url_for('index') }}">Vaihda pelimuotoa</a>
+    </div>
+  </section>
+  {% else %}
   <section aria-label="Vuoro">
     <p>{{ turn_prompt }}</p>
     {% if awaiting_p2 %}
@@ -49,6 +62,14 @@
       {% endfor %}
     </form>
   </section>
+
+  <section aria-label="Pelin hallinta">
+    <form method="post" action="{{ url_for('end_game') }}">
+      <button type="submit">Lopeta peli</button>
+    </form>
+    <a href="{{ url_for('index') }}">Vaihda pelimuotoa</a>
+  </section>
+  {% endif %}
 
   {% if history %}
   <section aria-label="Kierroshistoria">

@@ -132,6 +132,8 @@ def create_app(test_config=None):
             return redirect(url_for("index"))
 
         if request.method == "POST":
+            if game_state["ended"]:
+                return redirect(url_for("game"))
             move = (request.form.get("move") or "").strip()
             kps = game_state["kps"]
             if kps._onko_ok_siirto(move):
@@ -160,7 +162,27 @@ def create_app(test_config=None):
             moves=MOVES,
             last_round=None if awaiting_p2 else latest_round,
             history=game_state["history"],
+            ended=game_state["ended"],
         )
+
+    @app.post("/peli/lopeta")
+    def end_game():
+        game_state = get_current_game()
+        if game_state is None:
+            return redirect(url_for("index"))
+
+        game_state["ended"] = True
+        game_state["pending_p1_move"] = None
+        return redirect(url_for("game"))
+
+    @app.post("/peli/uusi")
+    def restart_game():
+        game_state = get_current_game()
+        if game_state is None:
+            return redirect(url_for("index"))
+
+        game_sessions[session["session_id"]] = _new_game_state(game_state["mode"])
+        return redirect(url_for("game"))
 
     return app
 

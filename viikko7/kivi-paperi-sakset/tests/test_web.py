@@ -255,5 +255,63 @@ def test_multiple_clients_have_isolated_sessions_scores_pending_moves_and_histor
     assert 'data-history-round="2"' in c1_after
 
 
+def test_ending_game_shows_kiitos_summary_and_blocks_further_moves(client):
+    client.post("/", data={"mode": "b"})
+    active_page = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    assert "Lopeta peli" in active_page.get_data(as_text=True)
+
+    ended_page = client.post("/peli/lopeta", follow_redirects=True)
+    assert ended_page.status_code == 200
+    html = ended_page.get_data(as_text=True)
+    assert "Kiitos!" in html
+    assert "Pelitilanne: 0 - 1" in html
+    assert "Tasapelit: 0" in html
+    assert "Uusi peli" in html
+    assert "Vaihda pelimuotoa" in html
+    assert 'name="move"' not in html
+
+    # Attempting to submit another move does not mutate scores or history
+    after_move = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    html_after = after_move.get_data(as_text=True)
+    assert "Kiitos!" in html_after
+    assert "Pelitilanne: 0 - 1" in html_after
+    assert "Tasapelit: 0" in html_after
+    assert 'data-history-round="2"' not in html_after
+
+
+def test_restarting_ended_game_resets_scores_and_history_in_same_mode(client):
+    client.post("/", data={"mode": "b"})
+    client.post("/peli", data={"move": "k"})
+    client.post("/peli/lopeta")
+
+    restarted = client.post("/peli/uusi", follow_redirects=True)
+    assert restarted.status_code == 200
+    html = restarted.get_data(as_text=True)
+    assert "Tekoälyä vastaan" in html
+    assert "Kiitos!" not in html
+    assert "Pelitilanne: 0 - 0" in html
+    assert "Tasapelit: 0" in html
+    assert "data-history-round=" not in html
+
+    # Fresh KPSTekoaly instance plays "p" again on round 1
+    first_round = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    html_r1 = first_round.get_data(as_text=True)
+    assert "Pelitilanne: 0 - 1" in html_r1
+    assert 'data-arena-p2="p"' in html_r1
+
+
+def test_ending_pvp_game_with_pending_move_does_not_score_incomplete_round(client):
+    client.post("/", data={"mode": "a"})
+    client.post("/peli", data={"move": "k"})
+
+    ended = client.post("/peli/lopeta", follow_redirects=True)
+    html = ended.get_data(as_text=True)
+    assert "Kiitos!" in html
+    assert "Pelitilanne: 0 - 0" in html
+    assert "Tasapelit: 0" in html
+    assert "data-arena-p1=" not in html
+
+
+
 
 
