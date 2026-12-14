@@ -50,6 +50,15 @@ def _turn_prompt(game_state):
     return "Valitse siirtosi"
 
 
+def _match_winner_banner(game_state):
+    tuomari = game_state["tuomari"]
+    if tuomari.ekan_pisteet >= tuomari.voitto_raja:
+        return "Pelaaja 1 voitti pelin!"
+    if tuomari.tokan_pisteet >= tuomari.voitto_raja:
+        return f"{_opponent_label(game_state['mode'])} voitti pelin!"
+    return None
+
+
 def _record_round(game_state, p1_move, p2_move):
     tuomari = game_state["tuomari"]
     before = (tuomari.ekan_pisteet, tuomari.tokan_pisteet, tuomari.tasapelit)
@@ -71,6 +80,9 @@ def _record_round(game_state, p1_move, p2_move):
         "outcome": outcome,
     }
     game_state["history"].append(round_entry)
+
+    if tuomari.onko_peli_ohi():
+        game_state["ended"] = True
 
 
 def _new_game_state(mode):
@@ -157,6 +169,8 @@ def create_app(test_config=None):
             mode_label=MODE_LABELS[game_state["mode"]],
             opponent_label=_opponent_label(game_state["mode"]),
             tuomari=game_state["tuomari"],
+            win_target=game_state["tuomari"].voitto_raja,
+            match_winner=_match_winner_banner(game_state),
             turn_prompt=_turn_prompt(game_state),
             awaiting_p2=awaiting_p2,
             moves=MOVES,

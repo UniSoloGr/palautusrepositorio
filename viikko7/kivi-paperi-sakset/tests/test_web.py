@@ -323,6 +323,73 @@ def test_hand_gesture_png_assets_are_served_and_referenced(client, asset):
     assert f"/static/images/{asset}" in game_html
 
 
+def test_web_game_ends_automatically_when_player_one_reaches_five_wins(client):
+    client.post("/", data={"mode": "c"})
+
+    # 4 wins for Player 1 + 1 draw -> game remains active
+    for _ in range(4):
+        resp = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+        html = resp.get_data(as_text=True)
+        assert "Kiitos!" not in html
+        assert 'name="move"' in html
+
+    draw_resp = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    draw_html = draw_resp.get_data(as_text=True)
+    assert "Pelitilanne: 4 - 0" in draw_html
+    assert "Tasapelit: 1" in draw_html
+    assert "Kiitos!" not in draw_html
+
+    # 5th win ends the game automatically
+    final_resp = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+    final_html = final_resp.get_data(as_text=True)
+    assert "Kiitos!" in final_html
+    assert "Pelaaja 1 voitti pelin!" in final_html
+    assert "Pelitilanne: 5 - 0" in final_html
+    assert "Tasapelit: 1" in final_html
+    assert 'name="move"' not in final_html
+
+    # Further moves cannot alter final score
+    locked_resp = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+    locked_html = locked_resp.get_data(as_text=True)
+    assert "Pelitilanne: 5 - 0" in locked_html
+    assert 'data-history-round="7"' not in locked_html
+
+
+def test_web_game_ends_automatically_when_ai_reaches_five_wins(client):
+    client.post("/", data={"mode": "b"})
+
+    # Tekoaly cycles p, s, k, p, s -> losing moves are k, p, s, k, p
+    losing_moves = ["k", "p", "s", "k", "p"]
+    for move in losing_moves[:-1]:
+        resp = client.post("/peli", data={"move": move}, follow_redirects=True)
+        assert "Kiitos!" not in resp.get_data(as_text=True)
+
+    final_resp = client.post("/peli", data={"move": losing_moves[-1]}, follow_redirects=True)
+    final_html = final_resp.get_data(as_text=True)
+    assert "Kiitos!" in final_html
+    assert "Tekoäly voitti pelin!" in final_html
+    assert "Pelitilanne: 0 - 5" in final_html
+    assert 'name="move"' not in final_html
+
+
+def test_pvp_game_ends_automatically_when_player_two_reaches_five_wins(client):
+    client.post("/", data={"mode": "a"})
+
+    for round_idx in range(5):
+        client.post("/peli", data={"move": "k"})
+        resp = client.post("/peli", data={"move": "p"}, follow_redirects=True)
+        html = resp.get_data(as_text=True)
+        if round_idx < 4:
+            assert "Kiitos!" not in html
+            assert 'name="move"' in html
+        else:
+            assert "Kiitos!" in html
+            assert "Pelaaja 2 voitti pelin!" in html
+            assert "Pelitilanne: 0 - 5" in html
+            assert 'name="move"' not in html
+
+
+
 
 
 

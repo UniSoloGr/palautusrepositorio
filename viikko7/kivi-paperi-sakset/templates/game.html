@@ -15,6 +15,7 @@
     <p class="scoreboard-headline">
       Pelitilanne: {{ tuomari.ekan_pisteet }} - {{ tuomari.tokan_pisteet }}
     </p>
+    <p class="scoreboard-goal">Ensimmäisenä {{ win_target }} voittoon</p>
     <div class="score-tiles">
       <div class="score-tile score-tile--p1">
         <span class="score-tile-label">Pelaaja 1</span>
@@ -32,8 +33,38 @@
   </section>
 
   {% if ended %}
+  {% if match_winner and last_round %}
+  <section class="panel vs-arena" data-vs-arena aria-label="Vs-areena">
+    <div class="arena-fighters">
+      <div class="arena-fighter arena-fighter--left" data-arena-p1="{{ last_round.p1_move }}">
+        <span class="arena-fighter-role">Pelaaja 1</span>
+        <img
+          class="arena-gesture"
+          src="{{ url_for('static', filename=move_images[last_round.p1_move]) }}"
+          alt="{{ last_round.p1_label }}"
+        />
+        <strong class="arena-move-name">{{ last_round.p1_label }}</strong>
+      </div>
+      <span class="arena-vs">VS</span>
+      <div class="arena-fighter arena-fighter--right" data-arena-p2="{{ last_round.p2_move }}">
+        <span class="arena-fighter-role">{{ opponent_label }}</span>
+        <img
+          class="arena-gesture"
+          src="{{ url_for('static', filename=move_images[last_round.p2_move]) }}"
+          alt="{{ last_round.p2_label }}"
+        />
+        <strong class="arena-move-name">{{ last_round.p2_label }}</strong>
+      </div>
+    </div>
+    <p class="outcome-banner" role="status">{{ last_round.outcome }}</p>
+  </section>
+  {% endif %}
+
   <section class="panel summary-panel" aria-label="Pelin lopputulos">
     <h2 class="summary-title">Kiitos!</h2>
+    {% if match_winner %}
+    <p class="summary-winner" role="status">{{ match_winner }}</p>
+    {% endif %}
     <p class="summary-score">
       Lopputulos: {{ tuomari.ekan_pisteet }} - {{ tuomari.tokan_pisteet }}
     </p>

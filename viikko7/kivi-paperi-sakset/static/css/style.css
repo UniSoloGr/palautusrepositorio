@@ -195,6 +195,14 @@ body {
   color: var(--neon-cyan);
 }
 
+.scoreboard-goal {
+  margin: -0.45rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .score-tiles {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -572,6 +580,13 @@ body {
   font-size: 2rem;
   font-weight: 900;
   color: var(--neon-gold);
+}
+
+.summary-winner {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--neon-green);
 }
 
 .summary-score {
