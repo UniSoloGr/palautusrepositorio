@@ -49,5 +49,31 @@
       {% endfor %}
     </form>
   </section>
+
+  {% if history %}
+  <section aria-label="Kierroshistoria">
+    <h2>Kierroshistoria</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Pelaaja 1</th>
+          <th>{{ opponent_label }}</th>
+          <th>Tulos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in history %}
+        <tr data-history-round="{{ entry.round_number }}">
+          <td>{{ entry.round_number }}</td>
+          <td>{{ entry.p1_label }}</td>
+          <td>{{ entry.p2_label }}</td>
+          <td>{{ entry.outcome }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
 </section>
 {% endblock %}

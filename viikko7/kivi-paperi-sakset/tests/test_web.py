@@ -4,8 +4,12 @@ from web import create_app
 
 
 @pytest.fixture
-def client():
-    app = create_app({"TESTING": True, "SECRET_KEY": "test-secret"})
+def app():
+    return create_app({"TESTING": True, "SECRET_KEY": "test-secret"})
+
+
+@pytest.fixture
+def client(app):
     with app.test_client() as client:
         yield client
 
@@ -188,6 +192,68 @@ def test_hot_seat_pvp_round_two_hides_pending_move_and_resolves_p1_win_and_draw(
     assert "Tasapeli!" in html_r2_p2
     assert 'data-arena-p1="k"' in html_r2_p2
     assert 'data-arena-p2="k"' in html_r2_p2
+
+
+def test_recent_rounds_history_displays_completed_rounds_in_order(client):
+    client.post("/", data={"mode": "b"})
+
+    client.post("/peli", data={"move": "k"})
+    response = client.post("/peli", data={"move": "k"}, follow_redirects=True)
+    html = response.get_data(as_text=True)
+
+    r1_pos = html.find('data-history-round="1"')
+    r2_pos = html.find('data-history-round="2"')
+    assert r1_pos != -1
+    assert r2_pos != -1
+    assert r1_pos < r2_pos
+
+    history_slice = html[r1_pos:]
+    assert "Kivi" in history_slice
+    assert "Paperi" in history_slice
+    assert "Sakset" in history_slice
+    assert "Tekoäly voitti!" in history_slice
+    assert "Pelaaja 1 voitti!" in history_slice
+
+
+def test_multiple_clients_have_isolated_sessions_scores_pending_moves_and_history(app):
+    client_one = app.test_client()
+    client_two = app.test_client()
+
+    client_one.post("/", data={"mode": "b"})
+    client_one.post("/peli", data={"move": "k"})
+    client_one.post("/peli", data={"move": "k"})
+
+    client_two.post("/", data={"mode": "a"})
+    c2_initial = client_two.get("/peli").get_data(as_text=True)
+    assert "Pelitilanne: 0 - 0" in c2_initial
+    assert "Tasapelit: 0" in c2_initial
+    assert "Ensimmäisen pelaajan vuoro" in c2_initial
+    assert "data-history-round=" not in c2_initial
+
+    # Client 2 starts a PvP round (pending move)
+    c2_p1 = client_two.post("/peli", data={"move": "s"}, follow_redirects=True)
+    assert "Toisen pelaajan vuoro" in c2_p1.get_data(as_text=True)
+
+    # Client 1 state is completely unaffected
+    c1_html = client_one.get("/peli").get_data(as_text=True)
+    assert "Tekoälyä vastaan" in c1_html
+    assert "Pelitilanne: 1 - 1" in c1_html
+    assert "Valitse siirtosi" in c1_html
+    assert 'data-history-round="1"' in c1_html
+    assert 'data-history-round="2"' in c1_html
+
+    # Client 2 finishes PvP round -> P1 wins (Sakset vs Paperi)
+    c2_done = client_two.post("/peli", data={"move": "p"}, follow_redirects=True)
+    c2_html = c2_done.get_data(as_text=True)
+    assert "Pelitilanne: 1 - 0" in c2_html
+    assert 'data-history-round="1"' in c2_html
+    assert 'data-history-round="2"' not in c2_html
+
+    # Client 1 still retains its exact scores and history
+    c1_after = client_one.get("/peli").get_data(as_text=True)
+    assert "Pelitilanne: 1 - 1" in c1_after
+    assert 'data-history-round="2"' in c1_after
+
 
 
 

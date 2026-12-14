@@ -62,13 +62,15 @@ def _record_round(game_state, p1_move, p2_move):
     else:
         outcome = "Tasapeli!"
 
-    game_state["last_round"] = {
+    round_entry = {
+        "round_number": len(game_state["history"]) + 1,
         "p1_move": p1_move,
         "p2_move": p2_move,
         "p1_label": MOVE_LABELS[p1_move],
         "p2_label": MOVE_LABELS[p2_move],
         "outcome": outcome,
     }
+    game_state["history"].append(round_entry)
 
 
 def _new_game_state(mode):
@@ -77,7 +79,6 @@ def _new_game_state(mode):
         "tuomari": Tuomari(),
         "kps": MODE_FACTORIES[mode](),
         "pending_p1_move": None,
-        "last_round": None,
         "history": [],
         "ended": False,
     }
@@ -147,6 +148,7 @@ def create_app(test_config=None):
             return redirect(url_for("game"))
 
         awaiting_p2 = game_state["pending_p1_move"] is not None
+        latest_round = game_state["history"][-1] if game_state["history"] else None
         return render_template(
             "game.html",
             mode=game_state["mode"],
@@ -156,7 +158,8 @@ def create_app(test_config=None):
             turn_prompt=_turn_prompt(game_state),
             awaiting_p2=awaiting_p2,
             moves=MOVES,
-            last_round=None if awaiting_p2 else game_state["last_round"],
+            last_round=None if awaiting_p2 else latest_round,
+            history=game_state["history"],
         )
 
     return app
