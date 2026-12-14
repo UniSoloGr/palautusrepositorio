@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+  <h1>Kivi, Paperi, Sakset</h1>
+  <p>Valitse pelimuoto</p>
+  <div>
+    {% for code, label in modes %}
+    <div>
+      <span>({{ code }})</span>
+      <span>{{ label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
