@@ -4,6 +4,33 @@
 
 {% set move_images = {'k': 'images/kivi.png', 'p': 'images/paperi.png', 's': 'images/sakset.png'} %}
 
+{% macro vs_arena(round_data, opponent_name) %}
+  <section class="panel vs-arena" data-vs-arena aria-label="Vs-areena">
+    <div class="arena-fighters">
+      <div class="arena-fighter arena-fighter--left" data-arena-p1="{{ round_data.p1_move }}">
+        <span class="arena-fighter-role">Pelaaja 1</span>
+        <img
+          class="arena-gesture"
+          src="{{ url_for('static', filename=move_images[round_data.p1_move]) }}"
+          alt="{{ round_data.p1_label }}"
+        />
+        <strong class="arena-move-name">{{ round_data.p1_label }}</strong>
+      </div>
+      <span class="arena-vs">VS</span>
+      <div class="arena-fighter arena-fighter--right" data-arena-p2="{{ round_data.p2_move }}">
+        <span class="arena-fighter-role">{{ opponent_name }}</span>
+        <img
+          class="arena-gesture"
+          src="{{ url_for('static', filename=move_images[round_data.p2_move]) }}"
+          alt="{{ round_data.p2_label }}"
+        />
+        <strong class="arena-move-name">{{ round_data.p2_label }}</strong>
+      </div>
+    </div>
+    <p class="outcome-banner" role="status">{{ round_data.outcome }}</p>
+  </section>
+{% endmacro %}
+
 {% block content %}
 <section>
   <header class="hero-header">
@@ -36,30 +63,7 @@
 
   {% if ended %}
   {% if match_winner and last_round %}
-  <section class="panel vs-arena" data-vs-arena aria-label="Vs-areena">
-    <div class="arena-fighters">
-      <div class="arena-fighter arena-fighter--left" data-arena-p1="{{ last_round.p1_move }}">
-        <span class="arena-fighter-role">Pelaaja 1</span>
-        <img
-          class="arena-gesture"
-          src="{{ url_for('static', filename=move_images[last_round.p1_move]) }}"
-          alt="{{ last_round.p1_label }}"
-        />
-        <strong class="arena-move-name">{{ last_round.p1_label }}</strong>
-      </div>
-      <span class="arena-vs">VS</span>
-      <div class="arena-fighter arena-fighter--right" data-arena-p2="{{ last_round.p2_move }}">
-        <span class="arena-fighter-role">{{ opponent_label }}</span>
-        <img
-          class="arena-gesture"
-          src="{{ url_for('static', filename=move_images[last_round.p2_move]) }}"
-          alt="{{ last_round.p2_label }}"
-        />
-        <strong class="arena-move-name">{{ last_round.p2_label }}</strong>
-      </div>
-    </div>
-    <p class="outcome-banner" role="status">{{ last_round.outcome }}</p>
-  </section>
+  {{ vs_arena(last_round, opponent_label) }}
   {% endif %}
 
   <section class="panel summary-panel" aria-label="Pelin lopputulos">
@@ -88,30 +92,7 @@
   </section>
 
   {% if last_round %}
-  <section class="panel vs-arena" data-vs-arena aria-label="Vs-areena">
-    <div class="arena-fighters">
-      <div class="arena-fighter arena-fighter--left" data-arena-p1="{{ last_round.p1_move }}">
-        <span class="arena-fighter-role">Pelaaja 1</span>
-        <img
-          class="arena-gesture"
-          src="{{ url_for('static', filename=move_images[last_round.p1_move]) }}"
-          alt="{{ last_round.p1_label }}"
-        />
-        <strong class="arena-move-name">{{ last_round.p1_label }}</strong>
-      </div>
-      <span class="arena-vs">VS</span>
-      <div class="arena-fighter arena-fighter--right" data-arena-p2="{{ last_round.p2_move }}">
-        <span class="arena-fighter-role">{{ opponent_label }}</span>
-        <img
-          class="arena-gesture"
-          src="{{ url_for('static', filename=move_images[last_round.p2_move]) }}"
-          alt="{{ last_round.p2_label }}"
-        />
-        <strong class="arena-move-name">{{ last_round.p2_label }}</strong>
-      </div>
-    </div>
-    <p class="outcome-banner" role="status">{{ last_round.outcome }}</p>
-  </section>
+  {{ vs_arena(last_round, opponent_label) }}
   {% endif %}
 
   <section class="panel" aria-label="Siirron valinta">
